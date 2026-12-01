@@ -76,5 +76,5 @@ jobs:
       - name: Run e2e tests
         run: npm run test:e2e
         env:
-          MONGO_URI: mongodb://test:test123@mongoe2e:27017?retryWrites=true&writeConcern=majority
+          MONGO_URL: mongodb://test:test123@mongoe2e:27017?retryWrites=true&writeConcern=majority
           MONGO_DB_NAME: demo
