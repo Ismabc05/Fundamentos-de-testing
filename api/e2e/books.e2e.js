@@ -1,36 +1,53 @@
-const mockGetAll = jest.fn();
-
 const request = require('supertest');
-const { generateManyBooks } = require('../src/fakes/book.fake');
+const { MongoClient } = require('mongodb');
 const createApp = require('../src/app');
+const { config } = require('../src/config');
 
-// Cuando se llama a mongoLib, se va a llamar al mock MongoLinStub.
-jest.mock('../src/lib/mongo.lib', () => jest.fn().mockImplementation(() => ({
-  getAll: mockGetAll,
-  create: () => {},
-})));
+const DB_NAME = config.dbName;
+const MONGO_URI = config.dbUrl;
 
 describe('Test for books', () => {
   let app = null;
   let server = null;
-  beforeAll(() => {
+  let database = null;
+  let db = null;
+
+  beforeAll(async () => {
     app = createApp();
     server = app.listen(3000);
+
+    database = new MongoClient(MONGO_URI);
+
+    await database.connect();
+
+    db = database.db(DB_NAME);
   });
 
   afterAll(async () => {
     await server.close();
+    await database.drop();
   });
 
-  test('test for get /api/v1/books', async () => () => {
-    const fakeBooks = generateManyBooks(2);
-    mockGetAll.mockResolvedValue(fakeBooks);
-    request(app)
+  test('test for get /api/v1/books', async () => {
+    const seed = await db.collection('books').insertMany([
+      {
+        name: 'Book 1',
+        year: 2020,
+        author: 'Author 1',
+      },
+      {
+        name: 'Book 2',
+        year: 2021,
+        author: 'Author 2',
+      },
+    ]);
+
+    const response = await request(app)
       .get('/api/v1/books')
-      .expect(200)
-      .then((body) => {
-        console.log(body);
-        expect(body.length).toBeEqual(2);
-      });
+      .expect(200);
+
+    console.log(response.body);
+
+    expect(response.body.length).toBe(seed.insertedCount);
   });
 });
