@@ -15,7 +15,7 @@ describe('Test for books', () => {
   let server = null;
   beforeAll(() => {
     app = createApp();
-    server = app.listen(3000);
+    server = app.listen(0);
   });
 
   afterAll(async () => {

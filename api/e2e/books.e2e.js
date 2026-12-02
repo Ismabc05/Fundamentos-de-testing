@@ -14,7 +14,7 @@ describe('Test for books', () => {
 
   beforeAll(async () => {
     app = createApp();
-    server = app.listen(3000);
+    server = app.listen(0);
 
     database = new MongoClient(MONGO_URI);
 
