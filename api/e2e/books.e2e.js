@@ -17,23 +17,30 @@ describe('Test for books', () => {
     server = app.listen(0);
 
     database = new MongoClient(MONGO_URI);
-
     await database.connect();
 
     db = database.db(DB_NAME);
   });
 
   afterAll(async () => {
-    await database.dropDatabase();
-    await new Promise((resolve, reject) => {
-      server.close((err) => {
-        if (err) {
-          reject(err);
-        } else {
-          resolve();
-        }
-      });
-    });
+    try {
+      if (db) {
+        await db.dropDatabase();
+      }
+    } finally {
+      if (server) {
+        await new Promise((resolve, reject) => {
+          server.close((err) => {
+            if (err) reject(err);
+            else resolve();
+          });
+        });
+      }
+
+      if (database) {
+        await database.close();
+      }
+    }
   });
 
   test('test for get /api/v1/books', async () => {
