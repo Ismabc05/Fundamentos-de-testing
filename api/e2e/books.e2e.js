@@ -24,8 +24,16 @@ describe('Test for books', () => {
   });
 
   afterAll(async () => {
-    await server.close();
-    await database.drop();
+    await database.dropDatabase();
+    await new Promise((resolve, reject) => {
+      server.close((err) => {
+        if (err) {
+          reject(err);
+        } else {
+          resolve();
+        }
+      });
+    });
   });
 
   test('test for get /api/v1/books', async () => {
