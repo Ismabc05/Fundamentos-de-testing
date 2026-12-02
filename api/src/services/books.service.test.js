@@ -1,6 +1,7 @@
 const { generateManyBooks } = require('../fakes/book.fake');
 const BooksService = require('./books.service');
 
+// Creamos el mock
 const mockGetAll = jest.fn();
 
 // Cuando se llama a mongoLib, se va a llamar al mock MongoLinStub.
